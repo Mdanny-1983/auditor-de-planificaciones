@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Auditor Pedagógico Pro - ESJA 13</title>
+    <title>Auditor Pedagógico de Planificaciones</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
     <style>
         :root { --p: #800000; --p-light: #fce4e4; --bg: #fdfafb; --text: #374151; --s: #166534; --d: #991b1b; }
@@ -18,7 +18,6 @@
         .field { display: flex; flex-direction: column; font-size: 0.75rem; font-weight: bold; color: var(--p); }
         input, select, button, textarea { padding: 10px; border-radius: 6px; border: 1px solid #ddd; outline: none; font-family: inherit; }
         .btn-main { background: var(--p); color: white; border: none; cursor: pointer; font-weight: bold; text-transform: uppercase; padding: 15px; width: 100%; margin-top: 10px; }
-        .btn-main:hover { background: #5a0000; }
         .config-section { background: #f9f9f9; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #eee; }
         .config-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.85rem; }
         .config-table th { background: var(--p-light); color: var(--p); padding: 10px; text-align: left; }
@@ -26,7 +25,8 @@
         .btn-del { color: var(--d); cursor: pointer; border: none; background: none; font-weight: bold; }
         .st-pass { color: var(--s); font-weight: bold; background: #f0fdf4; padding: 3px 8px; border-radius: 4px; }
         .st-fail { color: var(--d); font-weight: bold; background: #fef2f2; padding: 3px 8px; border-radius: 4px; }
-        @media print { .no-print { display: none !important; } .audit-container { box-shadow: none; border: none; width: 100%; } }
+        .legal-footer { margin-top: 30px; text-align: center; font-size: 0.7rem; color: #aaa; border-top: 1px solid #eee; padding-top: 15px; }
+        @media print { .no-print, .legal-footer { display: none !important; } .audit-container { box-shadow: none; border: none; width: 100%; } }
     </style>
 </head>
 <body>
@@ -40,57 +40,49 @@
     <div id="tab-audit" class="tab-content active">
         <div style="text-align: center;">
             <img id="main-logo" src="" class="logo-display">
-            <h1 id="school-name-display" style="color: var(--p); margin: 0; font-size: 1.6rem;">Auditor Técnico</h1>
+            <h1 id="school-name-display" style="color: var(--p); margin: 0; font-size: 1.6rem;"></h1>
         </div>
 
         <div class="no-print" style="margin-top: 25px; background: #fdfdfd; padding: 20px; border-radius: 8px; border: 1px dashed #ccc;">
             <div class="input-group">
-                <div class="field"><label>DOCENTE</label>
-                    <input type="text" id="audit-docente" list="docentes-list" placeholder="Escriba para buscar..." oninput="autocompletar(this.value)">
-                    <datalist id="docentes-list"></datalist>
-                </div>
+                <div class="field"><label>DOCENTE</label><input type="text" id="audit-docente" list="docentes-list" oninput="autocompletar(this.value)"></div>
                 <div class="field"><label>MATERIA</label><input type="text" id="audit-materia" readonly style="background: #f1f1f1;"></div>
                 <div class="field"><label>AÑO</label><input type="text" id="audit-curso" readonly style="background: #f1f1f1;"></div>
                 <div class="field"><label>CORREO</label><input type="text" id="audit-email" readonly style="background: #f1f1f1;"></div>
             </div>
             <input type="file" id="audit-file" accept="application/pdf" style="margin-bottom: 15px; width: 100%;">
             <button class="btn-main" onclick="iniciarAuditoria()">Analizar Planificación</button>
+            <datalist id="docentes-list"></datalist>
         </div>
 
         <div id="audit-report" style="display:none; margin-top: 30px;">
             <div id="report-header" style="border-bottom: 2px solid var(--p); padding-bottom: 10px;"></div>
-            <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
-                <tbody id="report-body"></tbody>
-            </table>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 15px;"><tbody id="report-body"></tbody></table>
             <div id="report-verdict" style="margin-top: 20px; padding: 20px; border-radius: 8px; font-weight: bold; text-align: center;"></div>
             <div class="no-print" style="margin-top: 20px; display: flex; gap: 10px;">
-                <button onclick="window.print()" style="background: var(--s); color: white; border: none; padding: 12px 25px; border-radius: 6px; cursor: pointer; font-weight: bold;">IMPRIMIR INFORME</button>
-                <button onclick="location.reload()" style="background: #6b7280; color: white; border: none; padding: 12px 25px; border-radius: 6px; cursor: pointer; font-weight: bold;">NUEVA CARGA</button>
+                <button onclick="window.print()" style="background: var(--s); color: white; padding: 12px; border: none; border-radius: 6px; cursor: pointer;">IMPRIMIR</button>
+                <button onclick="location.reload()" style="background: #6b7280; color: white; padding: 12px; border: none; border-radius: 6px; cursor: pointer;">NUEVA CARGA</button>
             </div>
         </div>
     </div>
 
     <div id="tab-config" class="tab-content">
-        <h2 style="color: var(--p); border-bottom: 1px solid #eee;">Configuración del Sistema</h2>
-        
+        <h2 style="color: var(--p);">Panel de Configuración</h2>
         <div class="config-section">
-            <h4 style="margin: 0 0 10px 0; color: var(--p);">1. Identidad Institucional</h4>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
                 <div class="field"><label>Nombre Institución</label><input type="text" id="cfg-school-name" onchange="actualizarNombre(this.value)"></div>
                 <div class="field"><label>Logo Institucional</label><input type="file" accept="image/*" onchange="uploadLogo(this)"></div>
             </div>
         </div>
-
         <div class="config-section">
-            <h4 style="margin: 0 0 10px 0; color: var(--p);">2. Diccionario de Materias y Palabras Clave</h4>
-            <p style="font-size: 0.8rem; color: #666;">Importe un archivo .txt con el formato: <i>Materia: palabra1, palabra2...</i></p>
-            <input type="file" id="import-keywords" accept=".txt" onchange="importarKeywords(this)" style="margin-bottom: 10px;">
-            <textarea id="keywords-display" style="width: 100%; height: 80px; font-size: 0.8rem;" placeholder="Materia: palabra1, palabra2..."></textarea>
-            <button class="btn-main" style="padding: 8px; font-size: 0.7rem;" onclick="guardarKeywords()">Actualizar Diccionario</button>
+            <h4>Diccionario de Materias y Palabras Clave</h4>
+            <p style="font-size:0.7rem; color:gray;">Formato: Materia: palabra1, palabra2...</p>
+            <input type="file" accept=".txt" onchange="importarKeywords(this)">
+            <textarea id="keywords-display" style="width: 100%; height: 80px; margin-top:10px;"></textarea>
+            <button class="btn-main" style="padding: 5px; font-size: 0.7rem;" onclick="guardarKeywords()">Actualizar Diccionario</button>
         </div>
-
         <div class="config-section" style="background: white;">
-            <h4 style="margin: 0 0 10px 0; color: var(--p);">3. Gestión de Docentes</h4>
+            <h4>Gestión de Docentes</h4>
             <div class="input-group">
                 <input type="text" id="new-name" placeholder="Nombre">
                 <input type="email" id="new-email" placeholder="Correo">
@@ -106,51 +98,42 @@
             </table>
         </div>
     </div>
+
+    <div class="legal-footer">
+        PROPIEDAD INTELECTUAL DE Daniel Wallingre © 2026 - TODOS LOS DERECHOS RESERVADOS. PROHIBIDA SU VENTA O REPRODUCCIÓN.
+    </div>
 </div>
 
 <script>
-    // DB con soporte para Diccionario
-    let db = JSON.parse(localStorage.getItem('auditor_v4_db')) || {
-        schoolName: "INSTITUCIÓN EDUCATIVA",
+    let db = JSON.parse(localStorage.getItem('auditor_vFinal_db')) || {
+        schoolName: "ESJA N°13",
         logo: "https://via.placeholder.com/100?text=LOGO",
         docentes: [],
-        keywords: "Matemática: fracciones, ecuaciones, geometría\nEconomía: escasez, mercado, producción"
+        keywords: "Matemática: objetivos, contenidos, evaluación"
     };
 
     function switchTab(tab) {
-        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
         document.getElementById('tab-' + tab).classList.add('active');
         event.currentTarget.classList.add('active');
     }
 
     function actualizarNombre(val) { db.schoolName = val; save(); }
-
     function uploadLogo(input) {
-        if (input.files && input.files[0]) {
+        if(input.files && input.files[0]){
             const reader = new FileReader();
             reader.onload = (e) => { db.logo = e.target.result; save(); };
             reader.readAsDataURL(input.files[0]);
         }
     }
-
     function importarKeywords(input) {
-        const file = input.files[0];
         const reader = new FileReader();
-        reader.onload = (e) => {
-            document.getElementById('keywords-display').value = e.target.result;
-            db.keywords = e.target.result;
-            save();
-        };
-        reader.readAsText(file);
+        reader.onload = (e) => { db.keywords = e.target.result; save(); };
+        reader.readAsText(input.files[0]);
     }
-
-    function guardarKeywords() {
-        db.keywords = document.getElementById('keywords-display').value;
-        save();
-        alert("Diccionario actualizado.");
-    }
-
+    function guardarKeywords() { db.keywords = document.getElementById('keywords-display').value; save(); alert("Diccionario Guardado"); }
+    
     function addDocente() {
         const n = document.getElementById('new-name').value;
         const e = document.getElementById('new-email').value;
@@ -159,46 +142,31 @@
         if(n && e && m) {
             db.docentes.push({ name: n.toUpperCase(), email: e.toLowerCase(), mat: m, year: y });
             save();
-            document.getElementById('new-name').value = "";
-            document.getElementById('new-email').value = "";
+            document.getElementById('new-name').value = ""; 
+            document.getElementById('new-email').value = ""; 
             document.getElementById('new-mat').value = "";
         }
     }
 
-    function deleteDocente(index) {
-        db.docentes.splice(index, 1);
-        save();
-    }
-
-    function save() {
-        localStorage.setItem('auditor_v4_db', JSON.stringify(db));
-        render();
-    }
+    function deleteDocente(i) { db.docentes.splice(i, 1); save(); }
+    function save() { localStorage.setItem('auditor_vFinal_db', JSON.stringify(db)); render(); }
 
     function render() {
         document.getElementById('school-name-display').innerText = db.schoolName;
         document.getElementById('cfg-school-name').value = db.schoolName;
         document.getElementById('main-logo').src = db.logo;
         document.getElementById('keywords-display').value = db.keywords;
-        
-        const list = document.getElementById('docentes-list');
-        list.innerHTML = db.docentes.map(d => `<option value="${d.name}">`).join('');
-
-        const tbody = document.getElementById('config-table-body');
-        tbody.innerHTML = db.docentes.map((d, i) => `
-            <tr>
-                <td>${d.name}</td><td>${d.email}</td><td>${d.mat}</td><td>${d.year}</td>
-                <td><button class="btn-del" onclick="deleteDocente(${i})">✕</button></td>
-            </tr>
-        `).join('');
+        document.getElementById('docentes-list').innerHTML = db.docentes.map(d => `<option value="${d.name}">`).join('');
+        document.getElementById('config-table-body').innerHTML = db.docentes.map((d, i) => `
+            <tr><td>${d.name}</td><td>${d.email}</td><td>${d.mat}</td><td>${d.year}</td><td><button class="btn-del" onclick="deleteDocente(${i})">✕</button></td></tr>`).join('');
     }
 
     function autocompletar(nombre) {
-        const found = db.docentes.find(d => d.name === nombre.toUpperCase());
-        if(found) {
-            document.getElementById('audit-materia').value = found.mat;
-            document.getElementById('audit-curso').value = found.year;
-            document.getElementById('audit-email').value = found.email;
+        const d = db.docentes.find(x => x.name === nombre.toUpperCase());
+        if(d) {
+            document.getElementById('audit-materia').value = d.mat;
+            document.getElementById('audit-curso').value = d.year;
+            document.getElementById('audit-email').value = d.email;
         }
     }
 
@@ -207,9 +175,7 @@
 
     async function iniciarAuditoria() {
         const file = document.getElementById('audit-file').files[0];
-        const docente = document.getElementById('audit-docente').value;
-        if(!file || !docente) return alert("Faltan datos");
-
+        if(!file || !document.getElementById('audit-docente').value) return alert("Faltan datos");
         const reader = new FileReader();
         reader.onload = async function() {
             const pdf = await pdfLib.getDocument({data: new Uint8Array(this.result)}).promise;
@@ -219,44 +185,51 @@
                 const content = await page.getTextContent();
                 text += content.items.map(s => s.str).join(" ");
             }
-            procesarAuditoria(text.toLowerCase());
+            procesar(text.toLowerCase());
         };
         reader.readAsArrayBuffer(file);
     }
 
-    function procesarAuditoria(text) {
-        const matActual = document.getElementById('audit-materia').value;
-        
-        // Extraer palabras clave de la materia desde el diccionario
-        let palabrasEspecificas = [];
-        const lineas = db.keywords.split('\n');
-        lineas.forEach(l => {
-            if(l.toLowerCase().startsWith(matActual.toLowerCase())) {
-                palabrasEspecificas = l.split(':')[1].split(',').map(p => p.trim().toLowerCase());
+    function procesar(text) {
+        const mat = document.getElementById('audit-materia').value;
+        const docente = document.getElementById('audit-docente').value;
+        let palabrasMat = [];
+        db.keywords.split('\n').forEach(l => {
+            if(l.toLowerCase().startsWith(mat.toLowerCase())) {
+                let partes = l.split(':');
+                if(partes[1]) palabrasMat = partes[1].split(',').map(p => p.trim().toLowerCase());
             }
         });
 
         const items = [
             {n: "Estructura de Planificación", k: ["objetivos", "fundamentacion", "contenidos"]},
-            {n: "Contenidos Específicos (" + matActual + ")", k: palabrasEspecificas},
-            {n: "Marco Normativo (ESI/TIC)", k: ["esi", "tecnologia", "digital", "educación vial", "educación para la paz"]},
+            {n: "Contenidos Específicos ("+mat+")", k: palabrasMat},
+            {n: "Marco Normativo (ESI/TIC)", k: ["esi", "tecnologia", "digital", "vial", "paz"]},
             {n: "Criterios de Evaluación Res.1582/11", k: ["criterios", "evaluacion", "proceso"]},
-            {n: "Instrumentos de Evaluación Res.1582/11", k: ["instrumentos", "oral", "escrito", "estudio de casos", "portafolio", "trabajo áulico", "trabajo práctico"]}
+            {n: "Instrumentos de Evaluación Res.1582/11", k: ["instrumentos", "oral", "escrito", "portafolio", "estudio de casos"]}
         ];
 
-        let html = "";
-        let errores = 0;
+        let html = "", err = 0;
+        
         items.forEach(it => {
-            const ok = it.k.length > 0 && it.k.some(key => text.includes(key));
-            if(!ok) errores++;
-            html += `<tr><td style="padding:10px; border-bottom:1px solid #eee;"><strong>${it.n}</strong></td>
-                     <td><span class="${ok?'st-pass':'st-fail'}">${ok?'PRESENTE':'AUSENTE'}</span></td></tr>`;
+            if (it.k.length === 0) {
+                html += `<tr><td><strong>${it.n}</strong></td><td><span class="st-fail">FALTAN PALABRAS EN DICCIONARIO</span></td></tr>`;
+                err++;
+                return;
+            }
+            let encontradas = it.k.filter(key => text.includes(key)).length;
+            let porcentaje = (encontradas / it.k.length) * 100;
+            const ok = porcentaje >= 55;
+            if(!ok) err++;
+            html += `<tr><td style="padding:10px; border-bottom:1px solid #eee;"><strong>${it.n}</strong><br><small style="color:gray">Coincidencia: ${porcentaje.toFixed(0)}%</small></td>
+                     <td><span class="${ok?'st-pass':'st-fail'}">${ok?'PRESENTE':'INSUFICIENTE'}</span></td></tr>`;
         });
 
-        document.getElementById('report-header').innerHTML = `<h3>Informe: ${document.getElementById('audit-docente').value}</h3>`;
+        document.getElementById('report-header').innerHTML = `<h3>INFORME: ${docente}</h3><p>Materia: ${mat}</p>`;
         document.getElementById('report-body').innerHTML = html;
-        document.getElementById('report-verdict').innerHTML = errores === 0 ? "APROBADO" : "REVISIÓN PENDIENTE";
-        document.getElementById('report-verdict').className = errores === 0 ? "st-pass" : "st-fail";
+        const v = document.getElementById('report-verdict');
+        v.innerText = err === 0 ? "VALIDACIÓN EXITOSA" : "REVISIÓN MANUAL REQUERIDA";
+        v.className = err === 0 ? "st-pass" : "st-fail";
         document.getElementById('audit-report').style.display = 'block';
     }
 
